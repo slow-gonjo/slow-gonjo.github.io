@@ -1,0 +1,84 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AS-14 · Slow Gonjo</title>
+<link rel="stylesheet" href="leaflet/leaflet.css"><link rel="stylesheet" href="estilo.css">
+<style>
+.cab{display:grid;grid-template-columns:1.1fr 1fr;gap:36px;align-items:center}
+.cab h1{font-size:clamp(30px,4vw,44px);margin:8px 0}
+.video{aspect-ratio:16/9;background:var(--bosque) center/cover;border-radius:4px;display:grid;place-items:center;text-decoration:none}
+.video span{background:rgba(14,28,30,.82);color:#fff;border-radius:3px;padding:10px 18px}
+#mapa{height:520px;border-radius:4px;border:1px solid var(--linea);z-index:0}
+.modos{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.modos .boton{padding:5px 14px;font-size:14px}
+.ley{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--suave);margin-top:10px}.ley i{display:inline-block;width:14px;height:6px;margin-right:6px;vertical-align:middle}
+.caja{background:var(--papel);border:1px solid var(--linea);border-radius:4px;padding:20px}
+#perfil svg{width:100%;height:auto;display:block;touch-action:pan-y}
+#lee{min-height:24px;font-size:14px;color:var(--suave)}
+.dos{display:grid;grid-template-columns:3fr 2fr;gap:28px}
+.crit{display:grid;grid-template-columns:110px 1fr 40px;gap:12px;align-items:center;padding:5px 0}.crit i{height:8px;background:var(--linea);border-radius:4px;overflow:hidden}.crit i s{display:block;height:100%;background:var(--bosque)}.crit b{text-align:right;font-weight:600}
+table{width:100%;border-collapse:collapse}td{padding:7px 0;border-bottom:1px solid var(--linea)}td:last-child{text-align:right}
+.km{color:var(--suave);white-space:nowrap;padding-right:14px;width:1%}td.izq{text-align:left}
+@media(max-width:760px){.cab,.dos{grid-template-columns:1fr}#mapa{height:360px}}
+</style>
+<nav class="barra"><img src="img/logo.webp" alt=""><b>SLOW GONJO</b><a href="index.html">Portada</a><a href="#recorrido">Recorrido</a><a href="#nota">Puntuación</a><a href="#interes">Qué ver</a></nav>
+<main>
+<section class="ancho" style="padding-top:36px"><div class="cab"><div id="cab"></div><a class="video" id="video" target="_blank" rel="noopener"><span>▶ Ver el vídeo en YouTube</span></a></div></section>
+<section class="ancho" style="padding-top:32px"><div class="cifras" id="cifras"></div></section>
+<section class="ancho" id="recorrido"><h2>El recorrido</h2><p class="sub">Elige qué quieres ver sobre el mapa. Pasa el cursor por el perfil para situar cada punto.</p>
+<div class="modos"><button class="boton on" data-m="pend">Pendiente</button><button class="boton" data-m="curvas">Curvas</button><button class="boton" data-m="riesgo">Riesgos</button><a class="boton" style="margin-left:auto" href="AS-14.gpx" download>Descargar el track (GPX)</a></div>
+<div id="mapa"></div><div class="ley" id="ley"></div>
+<div class="caja" style="margin-top:20px"><div id="lee">Perfil de altitud</div><div id="perfil"></div></div></section>
+<section class="ancho" id="nota"><h2>Puntuación</h2><p class="sub">Once criterios de 0 a 10 y una nota distinta según cómo viajes.</p><div class="dos"><div class="caja" id="crit"></div><div class="caja"><table id="perf"></table></div></div></section>
+<section class="ancho" id="interes"><h2>Qué ver y qué vigilar</h2><p class="sub">En el sentido de la marcha, por punto kilométrico.</p><div class="dos"><div class="caja"><h3>Miradores y patrimonio</h3><table id="ver"></table></div><div class="caja"><h3>Precauciones y servicios</h3><table id="ojo"></table></div></div></section>
+</main>
+<footer class="pie">Observada en la fecha indicada · La puntuación no certifica la seguridad de ninguna carretera.</footer>
+<script src="leaflet/leaflet.js"></script><script src="datos.js"></script>
+<script>
+const F=D.ficha,G=F.g,$=id=>document.getElementById(id),n=(x,d=1)=>Number(x).toLocaleString('es-ES',{maximumFractionDigits:d,useGrouping:'always'});
+document.title=`${F.code} ${F.nombre} · Slow Gonjo`;
+$('cab').innerHTML=`<span class="ante">Capítulo ${F.cap} · carretera ${F.clase.toLowerCase()}</span><h1>${F.code} · ${F.nombre}</h1><p>${F.sentido} · recorrida en ${F.fecha}</p><p style="margin-top:14px"><span class="rec" style="background:${F.rec[2]};font-size:16px">${F.rec[0]}</span> <span style="color:var(--suave)">puesto ${F.puesto} de ${F.total} en moto</span></p>`;
+$('video').href='https://www.youtube.com/watch?v='+F.yt;$('video').style.backgroundImage=`url(https://i.ytimg.com/vi/${F.yt}/hqdefault.jpg)`;
+$('cifras').innerHTML=[[n(G.moto),'nota moto'],[n(G.diversion),'diversión'],[n(G.dificultad),'dificultad técnica'],[n(F.km),'kilómetros'],['+'+n(F.asc,0)+' / −'+n(F.desc,0),'metros de subida y bajada'],[n(G.anchura),'metros de anchura'],[n(G.curvasKm),'curvas por km']].map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join('');
+const P=F.pts,km=P[P.length-1][0];
+const en=k=>{let a=0,b=P.length-1;while(a<b){const c=(a+b)>>1;P[c][0]<k?a=c+1:b=c}return a};
+const pend=i=>{const a=P[en(P[i][0]-.15)],b=P[en(P[i][0]+.15)];return b[0]>a[0]?(b[3]-a[3])/((b[0]-a[0])*10):0};
+const colP=p=>{p=Math.abs(p);return p<3?'#4f7d5c':p<6?'#c2a23a':p<9?'#c9702e':'#a5392c'};
+const trozos=P.slice(1).map((q,i)=>({a:P[i],b:q,col:colP(pend(i))}));
+const mapa=L.map('mapa',{scrollWheelZoom:false});
+L.tileLayer('https://www.ign.es/wmts/ign-base?layer=IGNBaseTodo&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/png&TileMatrix={z}&TileCol={x}&TileRow={y}',{maxZoom:18,attribution:'© Instituto Geográfico Nacional'}).addTo(mapa);
+const linea=L.latLngBounds(P.map(p=>[p[1],p[2]]));mapa.fitBounds(linea,{padding:[25,25]});
+const capa=L.layerGroup().addTo(mapa),fijos=L.layerGroup().addTo(mapa);
+const tramo=(i,f)=>P.slice(en(i),en(f)+1).map(p=>[p[1],p[2]]);
+const punto=(k,col,txt)=>{const p=P[en(k)];L.circleMarker([p[1],p[2]],{radius:7,color:'#fff',weight:2,fillColor:col,fillOpacity:1}).bindTooltip(`km ${n(k)} · ${txt}`).addTo(fijos)};
+punto(0,'#1e2b25','Inicio');punto(km,'#1e2b25','Fin');F.miradores.forEach(([k,t])=>punto(k,'#2f6db5',t));F.cultura.forEach(([k,t])=>punto(k,'#a8842f',t));
+const CUR={suave:['#4f7d5c','Suaves'],media:['#c2a23a','Medias'],cerrada:['#c9702e','Cerradas'],tornante:['#a5392c','Tornantes']};
+const ley=a=>$('ley').innerHTML=a.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
+function ver(m){
+  capa.clearLayers();
+  const base=()=>L.polyline(P.map(p=>[p[1],p[2]]),{color:'#1e2b25',weight:4,opacity:.8}).addTo(capa);
+  const pts=[['#2f6db5','Mirador'],['#a8842f','Patrimonio']];
+  if(m==='pend'){trozos.forEach(t=>L.polyline([[t.a[1],t.a[2]],[t.b[1],t.b[2]]],{color:t.col,weight:5}).addTo(capa));ley([['#4f7d5c','menos del 3 %'],['#c2a23a','3 a 6 %'],['#c9702e','6 a 9 %'],['#a5392c','9 % o más'],...pts])}
+  if(m==='curvas'){base();F.curvas.forEach(c=>L.circleMarker([c[0],c[1]],{radius:4,weight:0,fillColor:(CUR[c[2]]||CUR.media)[0],fillOpacity:.95}).bindTooltip(`km ${n(c[3])} · curva ${c[2]}`).addTo(capa));ley([...Object.values(CUR),...pts])}
+  if(m==='riesgo'){base();F.riesgos.forEach(([i,f,t])=>L.polyline(tramo(i,f),{color:'#a5392c',weight:8}).bindTooltip(t).addTo(capa));ley([['#a5392c',[...new Set(F.riesgos.map(r=>r[2]))].join(', ')||'Sin riesgos anotados'],...pts])}
+}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b));ver(b.dataset.m)});
+ver('pend');
+const guia=L.circleMarker([P[0][1],P[0][2]],{radius:9,color:'#1e2b25',weight:3,fillColor:'#fff',fillOpacity:1});
+function perfil(){
+  const W=Math.max(320,$('perfil').clientWidth),H=W<600?190:240,al=P.map(p=>p[3]),mn=Math.floor(Math.min(...al)/100)*100,mx=Math.ceil(Math.max(...al)/100)*100;
+  const x=k=>46+k/km*(W-52),y=a=>H-24-(a-mn)/(mx-mn)*(H-32);
+  let s='';for(let a=mn;a<=mx;a+=(mx-mn)>600?300:200)s+=`<line x1="46" x2="${W-6}" y1="${y(a)}" y2="${y(a)}" stroke="#e2ded4"/><text x="0" y="${y(a)+4}">${a} m</text>`;
+  trozos.forEach(t=>s+=`<polygon points="${x(t.a[0])},${H-24} ${x(t.a[0])},${y(t.a[3])} ${x(t.b[0])+.6},${y(t.b[3])} ${x(t.b[0])+.6},${H-24}" fill="${t.col}" fill-opacity=".75"/>`);
+  F.riesgos.forEach(([i,f])=>s+=`<rect x="${x(i)}" y="${H-22}" width="${x(f)-x(i)}" height="4" fill="#a5392c"/>`);
+  for(let k=0;k<=km;k+=10)s+=`<text x="${x(k)}" y="${H-4}" text-anchor="middle">${k} km</text>`;
+  $('perfil').innerHTML=`<svg viewBox="0 0 ${W} ${H}" font-size="12" fill="#6c7169">${s}<line id="cur" y1="4" y2="${H-24}" stroke="#22261f" visibility="hidden"/></svg>`;
+  const svg=$('perfil').firstChild,cur=svg.querySelector('#cur');
+  svg.onpointermove=e=>{const b=svg.getBoundingClientRect(),px=(e.clientX-b.left)*W/b.width,k=Math.max(0,Math.min(km,(px-46)/(W-52)*km)),i=en(k),p=P[i];
+    cur.setAttribute('x1',x(p[0]));cur.setAttribute('x2',x(p[0]));cur.setAttribute('visibility','visible');guia.setLatLng([p[1],p[2]]).addTo(mapa);
+    $('lee').textContent=`km ${n(p[0])} · ${n(p[3],0)} m de altitud · pendiente ${n(pend(Math.min(i,P.length-1)))} %`};
+}
+perfil();addEventListener('resize',perfil);
+$('crit').innerHTML=Object.entries(G.notas).map(([k,v])=>`<div class="crit"><span>${k}</span><i><s style="width:${v*10}%"></s></i><b>${n(v)}</b></div>`).join('');
+$('perf').innerHTML=Object.entries(G.perfiles).map(([k,v])=>`<tr><td>${k}</td><td><b>${n(v)}</b></td></tr>`).join('');
+const filas=a=>a.sort((x,y)=>x[0]-y[0]).map(([k,a,b])=>`<tr><td class="km">${a}</td><td class="izq">${b}</td></tr>`).join('');
+$('ver').innerHTML=filas([...F.miradores,...F.cultura].map(([k,t])=>[k,'km '+n(k),t]));
+$('ojo').innerHTML=filas([...F.riesgos.map(([i,f,t])=>[i,`km ${n(i)} a ${n(f)}`,t]),])+`<tr><td class="km">Pueblos</td><td class="izq">${F.pueblos.length} travesías, en los km ${F.pueblos.map(p=>n(p[0])).join(' · ')}</td></tr><tr><td class="km">Bici</td><td class="izq">Dureza de ida: ${G.durezaIda.toLowerCase()} · de vuelta: ${G.durezaVuelta.toLowerCase()}</td></tr><tr><td class="km">Camper</td><td class="izq">Para autocaravana: ${G.autocaravana.toLowerCase()}</td></tr>`;
+</script></html>
