@@ -1,29 +1,8 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Slow Gonjo · muestra de portada</title>
-<link rel="stylesheet" href="estilo.css">
-<style>
-.hero{height:min(78vh,720px);min-height:460px;background:url(img/portada.jpg) 62% 55%/cover;position:relative}
-.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(14,28,30,.72),rgba(14,28,30,.30) 45%,transparent 65%)}
-.hero div{position:relative;max-width:1120px;margin:0 auto;padding:9vh 20px;color:#fff}
-.hero h1{font-size:clamp(38px,6vw,68px);max-width:9em}.hero p{max-width:30em;margin:18px 0 28px;font-size:18px}
-.hero .boton{background:#fff;border-color:#fff}
-.tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
-.t{background:var(--papel);text-decoration:none;border:1px solid var(--linea);border-radius:4px;overflow:hidden}
-.t .mini{aspect-ratio:16/9;background:var(--bosque) center/cover}
-.t div.tx{padding:14px 16px}.t h3{font-size:19px;margin:6px 0 2px}.t small{color:var(--suave)}
-.dos{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}.dos img{width:100%;border-radius:4px;display:block}
-@media(max-width:760px){.dos{grid-template-columns:1fr}.hero{background-position:66% 50%}.hero:before{background:linear-gradient(rgba(14,28,30,.75),rgba(14,28,30,.25))}}
-</style>
-<nav class="barra"><img src="img/logo.webp" alt=""><b>SLOW GONJO</b><a href="#destacadas">Imprescindibles</a><a href="ficha-AS-14.html">Ficha de ejemplo</a><a href="#proyecto">El proyecto</a></nav>
-<header class="hero"><div><span class="ante" style="color:#e9cf8a">Asturias en moto</span><h1>Carretera a carretera, sin prisa.</h1><p>Cada carretera recorrida, medida y puntuada con el mismo criterio. El paisaje, en los vídeos; los datos, aquí.</p><a class="boton" href="#destacadas">Ver las imprescindibles</a></div></header>
-<main>
-<section class="ancho"><div class="cifras" id="cifras"></div></section>
-<section class="ancho" id="destacadas"><span class="ante">Lo mejor hasta hoy</span><h2>Imprescindibles</h2><p class="sub">Las carreteras con mejor nota de moto.</p><div class="tarjetas" id="tar"></div></section>
-<section class="ancho" id="proyecto"><div class="dos"><img src="img/proyecto.jpg" alt="Slow Gonjo en ruta con su moto"><div><span class="ante">El proyecto</span><h2>Una ruta, una ficha, un criterio común</h2><p>Los tracks son los de los recorridos realizados y puedes descargarlos. La puntuación sale de los datos de cada carretera y se calcula igual para todas. Las impresiones personales las cuento en los vídeos.</p></div></div></section>
-</main>
-<footer class="pie">Slow Gonjo · El firme, la vegetación y las obras cambian: comprueba siempre las condiciones actuales.</footer>
-<script src="datos.js"></script>
-<script>
-const R=D.resumen,n=x=>x.toLocaleString('es-ES',{maximumFractionDigits:1});
-document.getElementById('cifras').innerHTML=[[R.length,'carreteras publicadas'],[Math.round(R.reduce((a,r)=>a+r.km,0)).toLocaleString('es-ES',{useGrouping:'always'}),'kilómetros puntuados'],[R.filter(r=>r.rec===D.rec[0][0]).length,'imprescindibles'],[Math.round(R.reduce((a,r)=>a+r.km*r.curvas,0)/100)*100,'curvas, aproximadamente']].map(([v,t])=>`<div><b>${v.toLocaleString('es-ES',{useGrouping:'always'})}</b><span>${t}</span></div>`).join('');
-document.getElementById('tar').innerHTML=R.filter(r=>r.rec===D.rec[0][0]).sort((a,b)=>b.moto-a.moto).map(r=>`<a class="t" href="${r.c==='AS-14'?'ficha-AS-14.html':'https://www.youtube.com/watch?v='+r.yt}"><div class="mini" style="background-image:url(https://i.ytimg.com/vi/${r.yt}/hqdefault.jpg)"></div><div class="tx"><span class="rec" style="background:${r.col}">${r.rec}</span><h3>${r.c} · ${r.n}</h3><small>Cap. ${r.cap} · ${n(r.km)} km · moto ${n(r.moto)} · diversión ${n(r.div)}</small></div></a>`).join('');
-</script></html>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slow Gonjo · Asturias, carretera a carretera</title><meta name="description" content="Carreteras de Asturias recorridas en moto, medidas y puntuadas. Tracks, mapas y vídeos.">
+<link rel="icon" href="img/favicon.png"><link rel="stylesheet" href="leaflet/leaflet.css"><link rel="stylesheet" href="estilo.css"></head><body>
+<nav class="barra"><a class="logo" href="#/inicio"><img src="img/logo.webp" alt=""><b>SLOW GONJO</b></a>
+<a data-v="inicio" href="#/inicio">Inicio</a><a data-v="rutas" href="#/rutas">Rutas recorridas</a><a data-v="clasificacion" href="#/clasificacion">Clasificación</a><a data-v="puntuacion" href="#/puntuacion">Cómo puntúo</a><a data-v="proyecto" href="#/proyecto">El proyecto</a></nav>
+<main></main>
+<footer class="pie">Slow Gonjo · El firme, la vegetación y las obras cambian: comprueba siempre las condiciones actuales. La puntuación no certifica la seguridad de ninguna carretera.</footer>
+<script src="leaflet/leaflet.js"></script><script src="datos/web.js"></script><script src="app.js"></script></body></html>

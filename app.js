@@ -4,12 +4,12 @@ const W=window.WEB,R=W.rutas,main=document.querySelector('main'),$=id=>document.
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const n=(x,d=1)=>x==null||x===''?'–':Number(x).toLocaleString('es-ES',{maximumFractionDigits:d,useGrouping:'always'});
 const recom=v=>W.rec.find(x=>v>=x[1])||W.rec[W.rec.length-1];
-R.forEach(r=>{r.rec=recom(r.g.moto);r.moto=r.g.moto;r.div=r.g.diversion;r.tec=r.g.dificultad});
+R.forEach(r=>{r.rec=recom(r.g.moto);r.moto=r.g.moto;r.div=r.g.disfrute;r.tec=r.g.dificultad});
 const porNota=[...R].sort((a,b)=>b.moto-a.moto||b.div-a.div);
 const chapa=r=>`<span class="rec" style="background:${r.rec[2]}">${esc(r.rec[0])}</span>`;
 const enlace=r=>'#/ficha/'+encodeURIComponent(r.c);
 const mini=r=>r.yt?` style="background-image:url(https://i.ytimg.com/vi/${esc(r.yt)}/hqdefault.jpg)"`:'';
-const tarjeta=r=>`<a class="t" href="${enlace(r)}"><div class="mini"${mini(r)}></div><div class="tx">${chapa(r)}<h3>${esc(r.c)} · ${esc(r.n)}</h3><small>Cap. ${r.cap} · ${n(r.km)} km · moto ${n(r.moto)} · diversión ${n(r.div)}</small></div></a>`;
+const tarjeta=r=>`<a class="t" href="${enlace(r)}"><div class="mini"${mini(r)}></div><div class="tx">${chapa(r)}<h3>${esc(r.c)} · ${esc(r.n)}</h3><small>Cap. ${r.cap} · ${n(r.km)} km · moto ${n(r.moto)} · disfrute SG ${n(r.div)}</small></div></a>`;
 const baseMapa=m=>L.tileLayer('https://www.ign.es/wmts/ign-base?layer=IGNBaseTodo&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/png&TileMatrix={z}&TileCol={x}&TileRow={y}',{maxZoom:18,attribution:'© Instituto Geográfico Nacional'}).addTo(m);
 const cifras=a=>`<div class="cifras">${a.map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join('')}</div>`;
 let limpiar=[];
@@ -53,7 +53,7 @@ function clasificacion(){
     const nota=r=>r.g.perfiles[F.perfil];
     const rango={c:k=>k<10,m:k=>k>=10&&k<=25,l:k=>k>25},dif={f:d=>d<4,m:d=>d>=4&&d<7,d:d=>d>=7};
     const orden=[...R].sort((a,b)=>nota(b)-nota(a)||b.div-a.div),puesto=new Map(orden.map((r,i)=>[r.c,i+1]));
-    const COL=[['puesto','Puesto',r=>puesto.get(r.c),''],['c','Carretera',r=>r.c,'izq'],['rec','Recomendación',r=>r.moto,'sec'],['nota',F.perfil,nota,''],['div','Diversión',r=>r.div,''],['tec','Dificultad',r=>r.tec,'sec'],['km','km',r=>r.km,'sec']];
+    const COL=[['puesto','Puesto',r=>puesto.get(r.c),''],['c','Carretera',r=>r.c,'izq'],['rec','Recomendación',r=>r.moto,'sec'],['nota',F.perfil,nota,''],['div','Disfrute conducción SG',r=>r.div,''],['tec','Dificultad',r=>r.tec,'sec'],['km','km',r=>r.km,'sec']];
     const val=(COL.find(c=>c[0]===F.col)||COL[3])[2];
     const v=R.filter(r=>(!F.rec||r.rec[0]===F.rec)&&(!F.cla||r.clase===F.cla)&&(!F.km||rango[F.km](r.km))&&(!F.dif||(r.tec!=null&&dif[F.dif](r.tec)))).sort((a,b)=>F.s*String(val(a)??'').localeCompare(String(val(b)??''),'es',{numeric:true})||puesto.get(a.c)-puesto.get(b.c));
     $('cuantas').textContent=v.length+' carreteras';
@@ -69,19 +69,18 @@ function clasificacion(){
 function puntuacion(){
   const t=(cab,filas)=>`<table><tr>${cab.map(c=>`<th>${c}</th>`).join('')}</tr>${filas.map(f=>`<tr>${f.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
   main.innerHTML=`<div class="franja" style="background-image:url(img/montana.jpg);background-position:center 72%"></div><section class="ancho"><div class="texto"><span class="ante">Sistema SG2</span><h2>Cómo puntúo las carreteras</h2>
-  <p>Puntúo cada carretera de 1 a 10 en once criterios y con ellos calculo una nota distinta según cómo viajes.</p>
-  <h3>Un sistema semiautomático</h3><p>Parte de los datos los calcula un programa y parte son observaciones mías.</p>${t(['Origen','Qué datos'],[['Calculado a partir del track y revisado','Longitud, desnivel, pendientes, detección de curvas, diversión y dificultad técnica'],['Obtenido de mapas y catálogos oficiales y revisado','Anchura, patrimonio, travesías de pueblo y servicios'],['Observado al recorrer la carretera','Firme, limpieza, paisaje, tráfico, riesgos y nota de curvas']])}
+  <p>Puntúo cada carretera de 1 a 10 en doce criterios y con ellos calculo una nota distinta según cómo viajes.</p>
+  <h3>Un sistema semiautomático</h3><p>Parte de los datos los calcula un programa y parte son observaciones mías.</p>${t(['Origen','Qué datos'],[['Calculado a partir del track y revisado','Longitud, desnivel, pendientes, curvas y su nota, y dificultad técnica'],['Obtenido de mapas y catálogos oficiales y revisado','Anchura, patrimonio, travesías de pueblo y servicios'],['Observado al recorrer la carretera','Firme, limpieza, paisaje, tráfico, riesgos y disfrute conducción SG']])}
   <h3>Antes de salir, ten en cuenta</h3><ul><li><b>Puede haber errores.</b> El track, los mapas y la detección automática no son exactos.</li><li><b>Cada ficha refleja una fecha.</b> Indica cuándo se recorrió la carretera; el firme, la vegetación, las obras, el tráfico y los servicios pueden haber cambiado desde entonces.</li><li><b>No es una guía de seguridad.</b> Sirve para comparar rutas. Conduce según lo que veas en cada momento.</li></ul>
   <p>Si detectas un dato equivocado, cuéntamelo en los comentarios del vídeo.</p>
   <h3>Qué significa cada recomendación</h3><p>Sale de la nota de moto.</p>${t(['Recomendación','Nota de moto'],W.rec.map((x,i)=>[`<span class="rec" style="background:${x[2]}">${esc(x[0])}</span>`,!i?n(x[1])+' o más':i<W.rec.length-1?'de '+n(x[1])+' a '+n(W.rec[i-1][1]-.1):'menos de '+n(W.rec[i-1][1])]))}
-  <h3>Los once criterios</h3>${t(['Criterio','Cómo se obtiene'],[['Curvas','Nota que pongo a mano, según lo buenas que son sus curvas. No sale de una fórmula'],['Paisaje','Observación en ruta, miradores y puntos destacados'],['Firme','Estado del asfalto, por tramos'],['Fluidez','Kilómetros sin pueblos, semáforos, stops u obras'],['Tranquilidad','Tráfico observado'],['Cultura','Elementos protegidos en proporción a la longitud'],['Servicios','2 puntos por cada tipo de servicio disponible'],['Seguridad','10 menos los riesgos, según la parte de carretera afectada'],['Limpieza','Márgenes y calzada, por tramos'],['Anchura','Metros de calzada, por tramos'],['Desnivel','Metros de subida y bajada por km']])}
+  <h3>Los doce criterios</h3>${t(['Criterio','Cómo se obtiene'],[['Curvas','Sale sola de las curvas por kilómetro que detecta el track'],['Paisaje','Observación en ruta, miradores, puntos destacados y monumentos naturales a menos de 500 m'],['Firme','Estado del asfalto, por tramos'],['Fluidez','Kilómetros sin pueblos, semáforos, stops u obras'],['Tranquilidad','Tráfico observado'],['Cultura','Elementos protegidos en proporción a la longitud'],['Servicios','2 puntos por cada tipo de servicio disponible'],['Seguridad','10 menos los riesgos, según la parte de carretera afectada'],['Limpieza','Márgenes y calzada, por tramos'],['Anchura','Metros de calzada, por tramos'],['Desnivel','Metros de subida y bajada por km'],['Disfrute conducción SG','Sensaciones Slow Gonjo. La nota personal de Jorge, de 0 a 10: cómo se disfruta conduciéndola, al margen del firme, la anchura y la dificultad']])}
   <p>Cuando algo cambia a lo largo de la carretera, la nota es la media según los kilómetros de cada tramo.</p>
-  <h3>Curvas, diversión y dificultad: no son lo mismo</h3>${t(['Dato','Qué dice','De dónde sale','¿Cuenta en la nota de moto?'],[['<b>Nota de curvas</b>','Lo buenas que me parecen sus curvas','La pongo a mano','Sí, es uno de los once criterios'],['<b>Diversión</b>','Cuánto juego da la carretera','Se calcula con los datos','No, se muestra aparte'],['<b>Dificultad técnica</b>','Lo exigente que es en moto','Se calcula con los datos','No, se muestra aparte']])}
-  <p>Por eso una carretera puede tener una buena nota de curvas y una diversión discreta, o al revés.</p>
-  <h3>Diversión</h3><p>Más curvas no siempre es más divertido. Se calcula en dos pasos.</p><p><b>1. Las curvas del track.</b> Cuántas hay pesa un 65 %: la nota es máxima entre 5,5 y 7,5 curvas por km, porque con menos aburre y con más no se enlazan a gusto. El tipo (suaves, medias, cerradas o tornantes, según la anchura) pesa un 35 %.</p><p><b>2. Lo que resta.</b> A esa nota se le descuenta si la carretera tiene pegas:</p>${t(['Pega','Desde cuándo resta','Como máximo'],[['Estrecha','Menos de 5 m de ancho','30 %'],['Mal firme','Nota de firme por debajo de 8','35 %'],['Poco desnivel','Nota de desnivel por debajo de 8','15 %'],['Corta','Menos de 20 km','18 %']])}
-  <h3>Dificultad técnica para moto</h3><p>Depende de lo cerradas que son las curvas, de cuántas cerradas y tornantes hay por km y de cuántas se acumulan seguidas. La estrechez, el mal firme, la vegetación y el verdín la aumentan.</p>
+  <h3>Curvas, dificultad y disfrute conducción SG: no son lo mismo</h3>${t(['Dato','Qué dice','De dónde sale','¿Cuenta en la nota de moto?'],[['<b>Curvas</b>','Cuánto gira la carretera','Se calcula con el track','Sí'],['<b>Disfrute conducción SG</b>','Cómo lo pasé conduciéndola','Es mi nota personal, de 0 a 10','Sí'],['<b>Dificultad técnica</b>','Lo exigente que es en moto','Se calcula con los datos','No, se muestra aparte']])}
+  <p>Por eso una carretera puede tener muchas curvas y haberme divertido poco, o al revés.</p>
+  <h3>Dificultad técnica para moto</h3><p>Depende de lo cerradas que son las curvas, de cuántas cerradas y horquillas hay por km y de cuántas se acumulan seguidas. La estrechez, el mal firme, la vegetación y el verdín la aumentan.</p>
   <h3>Bicicleta y autocaravana</h3><ul><li><b>Bici:</b> la dureza se calcula en cada sentido según lo que sube.</li><li><b>Autocaravana:</b> apta desde 5,5 m de ancho, con precaución entre 4,5 y 5,5 m y no recomendada por debajo.</li></ul>
-  <h3>Datos y sensaciones</h3><p>La puntuación es objetiva: sale de los datos de cada carretera y se calcula igual para todas. Lo que disfruta cada persona puede ser distinto. Esas impresiones las cuento en los vídeos.</p>
+  <h3>Datos y sensaciones</h3><p>La puntuación se calcula igual para todas las carreteras. Casi todo sale de datos y observaciones. La excepción es el disfrute conducción SG, que es mi opinión, igual que el paisaje tiene parte de apreciación. Tu experiencia puede ser distinta.</p>
   <h3>De dónde salen los datos</h3><p>Tracks GPX propios, observación en ruta, ortofoto PNOA (Instituto Geográfico Nacional), catálogo oficial de patrimonio del Principado de Asturias (CC BY 4.0) y OpenStreetMap.</p>
   ${W.antiguas?'<h3>El sistema anterior</h3><p>En los capítulos 1 a 37 puedes consultar además, durante un tiempo, la ficha antigua que acompañó a cada vídeo. Sus notas no son comparables con las actuales.</p>':''}</div></section>`;
 }
@@ -96,18 +95,31 @@ const DET=window.DET=window.DET||{};
 function detalle(r){
   return DET[r.c]?Promise.resolve(DET[r.c]):new Promise((ok,mal)=>{const s=document.createElement('script');s.src=r.det;s.onload=()=>ok(DET[r.c]);s.onerror=mal;document.head.append(s)});
 }
+/* grafica de radar: una punta por criterio o perfil, de 0 a 10 */
+function radar(datos){
+  const N=datos.length,cx=310,cy=215,R=150,p=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/N,q=R*v/10;return [cx+q*Math.cos(a),cy+q*Math.sin(a)]};
+  const pol=f=>datos.map((d,i)=>p(i,f(d)).map(x=>x.toFixed(1)).join(',')).join(' ');
+  return `<svg viewBox="0 0 620 430" style="width:100%;display:block">${[2,4,6,8,10].map(v=>`<polygon points="${pol(()=>v)}" fill="none" stroke="#d5d2c8"/>`).join('')}
+  ${datos.map((d,i)=>{const [x,y]=p(i,10);return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#d5d2c8"/>`}).join('')}
+  <polygon points="${pol(d=>d[1]||0)}" fill="#a8842f" fill-opacity=".3" stroke="#a8842f" stroke-width="3" stroke-linejoin="round"/>
+  ${datos.map((d,i)=>{const [x,y]=p(i,d[1]||0),[tx,ty]=p(i,11.6),an=Math.abs(tx-cx)<20?'middle':tx>cx?'start':'end';
+    return `<circle cx="${x}" cy="${y}" r="4.5" fill="#a8842f"/><text x="${tx}" y="${ty-2}" text-anchor="${an}" font-size="16" fill="#22261f">${esc(d[0])}</text><text x="${tx}" y="${ty+17}" text-anchor="${an}" font-size="18" font-weight="700" fill="#a8842f">${d[1]==null?'–':n(d[1])}</text>`}).join('')}</svg>`;
+}
+
 function ficha(r){
   const g=r.g,puesto=porNota.indexOf(r)+1;
   main.innerHTML=`<section class="ancho" style="padding-top:32px"><div class="cab"><div><span class="ante">Capítulo ${r.cap} · ${esc(r.clase)}</span><h1>${esc(r.c)} · ${esc(r.n)}</h1><p>${esc(r.sentido)}${r.fecha?' · recorrida en '+esc(r.fecha):''}</p><p style="margin-top:14px">${chapa(r)} <span style="color:var(--suave)">puesto ${puesto} de ${R.length} en moto</span></p>
   ${r.antigua?'<p style="margin-top:14px"><button class="boton" id="vera">Ver ficha antigua</button></p>':''}</div>
   ${r.yt?`<a class="video" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${esc(r.yt)}"${mini(r)}><span>▶ Ver el vídeo en YouTube</span></a>`:''}</div><div id="antigua"></div></section>
   <section class="ancho" style="padding-top:24px"><p class="aviso">Sistema semiautomático: puede haber errores. ${r.fecha?'Observada en '+esc(r.fecha)+'; las':'Las'} condiciones pueden haber cambiado. <a href="#/puntuacion">Cómo puntúo</a></p></section>
-  <section class="ancho" style="padding-top:16px">${cifras([[n(g.moto),'nota moto'],[n(g.diversion),'diversión'],[n(g.dificultad),'dificultad técnica'],[n(r.km),'kilómetros'],['+'+n(r.asc,0),'metros de subida'],['−'+n(r.desc,0),'metros de bajada'],[n(g.anchura),'metros de anchura'],[n(g.curvasKm),'curvas por km']])}</section>
+  <section class="ancho" style="padding-top:16px">${cifras([[n(g.moto),'nota moto'],[n(g.disfrute),'disfrute conducción SG'],[n(g.dificultad),'dificultad técnica'],[n(r.km),'kilómetros'],['+'+n(r.asc,0),'metros de subida'],['−'+n(r.desc,0),'metros de bajada'],[n(g.anchura),'metros de anchura'],[n(g.curvasKm),'curvas por km']])}</section>
   <section class="ancho"><h2>El recorrido</h2><p class="sub">Elige qué quieres ver en el mapa. Pasa el cursor o el dedo por el perfil para situar cada punto.</p>
-  <div class="modos" id="modos"><button class="boton on" data-m="pend">Pendiente</button><button class="boton" data-m="curvas">Curvas</button><button class="boton" data-m="firme">Firme</button><button class="boton" data-m="riesgo">Riesgos</button><a class="boton" style="margin-left:auto" href="${esc(r.gpx)}" download>Descargar el track (GPX)</a></div>
-  <div id="mapa"></div><div class="ley" id="ley"></div><div class="caja" style="margin-top:20px"><div id="lee">Perfil de altitud</div><div id="perfil">Cargando el recorrido…</div></div></section>
-  <section class="ancho"><h2>Puntuación</h2><p class="sub">Once criterios de 0 a 10 y una nota distinta según cómo viajes. <a href="#/puntuacion">Cómo puntúo</a></p><div class="dos"><div class="caja">${Object.entries(g.notas).map(([k,v])=>`<div class="crit"><span>${esc(k)}</span><i><s style="width:${v*10}%"></s></i><b>${n(v)}</b></div>`).join('')}</div><div class="caja"><table>${Object.entries(g.perfiles).map(([k,v])=>`<tr><td>${esc(k)}</td><td><b>${n(v)}</b></td></tr>`).join('')}</table></div></div></section>
-  <section class="ancho"><h2>Qué ver y qué vigilar</h2><p class="sub">En el sentido de la marcha, por punto kilométrico.</p><div class="dos"><div class="caja"><h3>Miradores y patrimonio</h3><table id="ver"></table></div><div class="caja"><h3>Precauciones y servicios</h3><table id="ojo"></table></div></div>${r.obs?`<div class="caja" style="margin-top:20px"><h3>Observaciones</h3><p>${esc(r.obs)}</p></div>`:''}</section>`;
+  <div class="modos" id="modos"><button class="boton on" data-m="pend">Pendiente</button><button class="boton" data-m="firme">Firme</button><button class="boton" data-m="riesgo">Riesgos</button><a class="boton" style="margin-left:auto" href="${esc(r.gpx)}" download>Descargar el track (GPX)</a></div>
+  <div id="mapa"></div><div class="ley" id="ley"></div><div id="curvas"></div><div class="caja" style="margin-top:20px"><div id="lee">Perfil de altitud</div><div id="perfil">Cargando el recorrido…</div></div></section>
+  <section class="ancho"><h2>Puntuación</h2><p class="sub">Doce criterios de 0 a 10 y una nota distinta según cómo viajes. <a href="#/puntuacion">Cómo puntúo</a></p>
+  <div class="radares"><div class="caja"><h3>Criterios</h3>${radar(Object.entries(g.notas))}</div><div class="caja"><h3>Notas según cómo viajes</h3>${radar(Object.entries(g.perfiles))}</div></div>
+  <div class="dos"><div class="caja">${Object.entries(g.notas).map(([k,v])=>`<div class="crit"><span>${esc(k)}</span><i><s style="width:${v*10}%"></s></i><b>${n(v)}</b></div>`).join('')}</div><div class="caja"><table>${Object.entries(g.perfiles).map(([k,v])=>`<tr><td>${esc(k)}</td><td><b>${n(v)}</b></td></tr>`).join('')}</table></div></div></section>
+  <section class="ancho"><h2>Qué ver y qué vigilar</h2><p class="sub">En el sentido de la marcha, por punto kilométrico.</p><div class="dos"><div class="caja"><h3>Puertos, miradores y patrimonio</h3><table id="ver"></table></div><div class="caja"><h3>Precauciones y servicios</h3><table id="ojo"></table></div></div>${r.obs?`<div class="caja" style="margin-top:20px"><h3>Observaciones</h3><p>${esc(r.obs)}</p></div>`:''}</section>`;
   if(r.antigua){$('vera').onclick=()=>{const z=$('antigua');if(z.innerHTML){z.innerHTML='';$('vera').textContent='Ver ficha antigua';return}
     const a=r.antigua;$('vera').textContent='Ocultar ficha antigua';
     z.innerHTML=`<div class="caja"><h3>Ficha antigua · nota ${n(a.nota)} · ${esc(a.valoracion)}</h3><p class="sub" style="margin:4px 0 10px">La que acompañó al vídeo, con el sistema inicial. No es comparable con la nota actual.</p><table>${a.criterios.map(c=>`<tr><td class="izq">${esc(acentos(c[0]))}<br><small>${esc(c[2])}</small></td><td><b>${n(c[1])}</b> / 5</td></tr>`).join('')}</table></div>`}}
@@ -126,15 +138,15 @@ function recorrido(r,d){
   const capa=L.layerGroup().addTo(mapa),fijos=L.layerGroup().addTo(mapa);
   const tramo=(i,f)=>P.slice(en(i),en(f)+1).map(p=>[p[1],p[2]]);
   const punto=(k,col,txt)=>{const p=P[en(k)];L.circleMarker([p[1],p[2]],{radius:7,color:'#fff',weight:2,fillColor:col,fillOpacity:1}).bindTooltip(`km ${n(k)} · ${esc(txt)}`).addTo(fijos)};
-  punto(0,'#1e2b25','Inicio');punto(km,'#1e2b25','Fin');d.miradores.forEach(([k,t])=>punto(k,'#2f6db5',t));d.cultura.forEach(([k,t])=>punto(k,'#a8842f',t));
-  const CUR={suave:['#4f7d5c','Suaves'],media:['#c2a23a','Medias'],cerrada:['#c9702e','Cerradas'],tornante:['#a5392c','Tornantes']};
+  punto(0,'#1e2b25','Inicio');punto(km,'#1e2b25','Fin');(d.puertos||[]).forEach(([k,t])=>punto(k,'#7a4fa0',t));d.miradores.forEach(([k,t])=>punto(k,'#2f6db5',t));d.cultura.forEach(([k,t])=>punto(k,'#a8842f',t));
+  const CUR={suave:'Suaves',media:'Medias',cerrada:'Cerradas',horquilla:'Horquillas'};
+  $('curvas').innerHTML=`<h3 style="margin:20px 0 8px">${d.curvas.length} curvas</h3>`+cifras(Object.entries(CUR).map(([t,nom])=>[d.curvas.filter(c=>(CUR[c[2]]?c[2]:'media')===t).length,nom.toLowerCase()]));
   const COLF={10:'#4f7d5c',8:'#86a35b',6:'#c2a23a',4:'#c9702e',2:'#a5392c',1:'#6d2b22'};
-  const extra=[...(d.miradores.length?[['#2f6db5','Mirador']]:[]),...(d.cultura.length?[['#a8842f','Patrimonio']]:[])];
+  const extra=[...((d.puertos||[]).length?[['#7a4fa0','Puerto']]:[]),...(d.miradores.length?[['#2f6db5','Mirador']]:[]),...(d.cultura.length?[['#a8842f','Patrimonio']]:[])];
   const ley=a=>$('ley').innerHTML=[...a,...extra].map(([c,t])=>`<span><i style="background:${c}"></i>${esc(t)}</span>`).join('');
   const base=(col='#1e2b25')=>L.polyline(P.map(p=>[p[1],p[2]]),{color:col,weight:4,opacity:.85}).addTo(capa);
   const ver={
     pend(){trozos.forEach(t=>L.polyline([[t.a[1],t.a[2]],[t.b[1],t.b[2]]],{color:t.col,weight:5}).addTo(capa));ley([['#4f7d5c','menos del 3 %'],['#c2a23a','3 a 6 %'],['#c9702e','6 a 9 %'],['#a5392c','9 % o más']])},
-    curvas(){base();d.curvas.forEach(c=>L.circleMarker([c[0],c[1]],{radius:4,weight:0,fillColor:(CUR[c[2]]||CUR.media)[0],fillOpacity:.95}).bindTooltip(`km ${n(c[3])} · curva ${c[2]}`).addTo(capa));ley(Object.values(CUR))},
     firme(){const g=d.firme.general;base(g?COLF[g[1]]:'#8a8f88');d.firme.tramos.forEach(([i,f,t,v])=>L.polyline(tramo(i,f),{color:COLF[v]||'#8a8f88',weight:6}).bindTooltip(esc(t)).addTo(capa));
       const usados=new Map(d.firme.tramos.map(t=>[t[2],COLF[t[3]]]));if(g)usados.set(g[0],COLF[g[1]]);ley([...usados].map(([t,c])=>[c,t]))},
     riesgo(){base();d.riesgos.forEach(([i,f,t])=>L.polyline(tramo(i,f),{color:'#a5392c',weight:8,opacity:.8}).bindTooltip(esc(t)).addTo(capa));ley([['#a5392c',[...new Set(d.riesgos.map(x=>x[2]))].join(', ')||'Sin riesgos anotados']])}};
@@ -145,11 +157,13 @@ function recorrido(r,d){
   function perfil(){
     const an=Math.max(320,$('perfil').clientWidth),H=an<600?190:240,al=P.map(p=>p[3]).filter(a=>a!=null);
     let mn=Math.floor(Math.min(...al)/100)*100,mx=Math.ceil(Math.max(...al)/100)*100;if(mx-mn<200)mx=mn+200;
-    const x=k=>46+k/km*(an-70),y=a=>H-24-(a-mn)/(mx-mn)*(H-36),paso=mx-mn>1000?400:mx-mn>500?200:100;
+    const x=k=>46+k/km*(an-70),y=a=>H-24-(a-mn)/(mx-mn)*(H-56),paso=mx-mn>1000?400:mx-mn>500?200:100;
     let s='';for(let a=mn;a<=mx;a+=paso)s+=`<line x1="46" x2="${an-24}" y1="${y(a)}" y2="${y(a)}" stroke="#e2ded4"/><text x="0" y="${y(a)+4}">${a} m</text>`;
     trozos.forEach(t=>s+=`<polygon points="${x(t.a[0])},${H-24} ${x(t.a[0])},${y(t.a[3])} ${x(t.b[0])+.6},${y(t.b[3])} ${x(t.b[0])+.6},${H-24}" fill="${t.col}" fill-opacity=".75"/>`);
     d.riesgos.forEach(([i,f])=>s+=`<rect x="${x(i)}" y="${H-22}" width="${Math.max(2,x(f)-x(i))}" height="4" fill="#a5392c"/>`);
     const pk=km>60?20:km>25?10:km>10?5:km>4?2:1;for(let k=0;k<=km;k+=pk)s+=`<text x="${x(k)}" y="${H-4}" text-anchor="middle">${k} km</text>`;
+    (d.puertos||[]).forEach(([k,t])=>{const c=Math.min(k,km),px=x(c),py=y(P[en(c)][3]),w=t.length*3.6,a=px<w+50?'start':px>an-w-28?'end':'middle';
+      s+=`<circle cx="${px}" cy="${py}" r="4.5" fill="#7a4fa0" stroke="#fff" stroke-width="1.5"/><text x="${px}" y="${Math.max(12,py-9)}" text-anchor="${a}" font-weight="700" style="fill:#5d3480;stroke:#fff;stroke-width:3;paint-order:stroke">${esc(t)}</text>`});
     $('perfil').innerHTML=`<svg viewBox="0 0 ${an} ${H}" font-size="12" fill="#6c7169">${s}<line id="cur" y1="6" y2="${H-24}" stroke="#22261f" visibility="hidden"/></svg>`;
     const svg=$('perfil').firstChild,cur=svg.querySelector('#cur');
     svg.onpointermove=svg.onpointerdown=e=>{const b=svg.getBoundingClientRect(),px=(e.clientX-b.left)*an/b.width,i=en(Math.max(0,Math.min(km,(px-46)/(an-70)*km))),p=P[i];
@@ -160,7 +174,7 @@ function recorrido(r,d){
   limpiar.push(()=>{mapa.remove();removeEventListener('resize',perfil)});
   const limpio=t=>t==='Mirador sin nombre'?'Mirador':t;
   const filas=a=>a.sort((x,y)=>x[0]-y[0]).map(([,a,b])=>`<tr><td class="km">${a}</td><td class="izq">${esc(limpio(b))}</td></tr>`).join('');
-  $('ver').innerHTML=filas([...d.miradores,...d.cultura].map(([k,t])=>[k,'km '+n(k),t]))||'<tr><td class="izq">No hay ninguno anotado en esta carretera.</td></tr>';
+  $('ver').innerHTML=filas([...(d.puertos||[]),...d.miradores,...d.cultura].map(([k,t])=>[k,'km '+n(k),t]))||'<tr><td class="izq">No hay ninguno anotado en esta carretera.</td></tr>';
   const fila=(a,b)=>`<tr><td class="km">${a}</td><td class="izq">${b}</td></tr>`,g=r.g;
   $('ojo').innerHTML=filas(d.riesgos.map(([i,f,t])=>[i,`km ${n(i)} a ${n(f)}`,t]))+(d.pueblos.length?fila('Pueblos',d.pueblos.length>12?`${d.pueblos.length} travesías de pueblo a lo largo del recorrido`:`${d.pueblos.length===1?'1 travesía, en el km':d.pueblos.length+' travesías, en los km'} ${d.pueblos.map(p=>n(p)).join(' · ')}`):'')+
     (g.durezaIda?fila('Bici',`Dureza de ida: ${esc(g.durezaIda.toLowerCase())}${g.durezaVuelta?' · de vuelta: '+esc(g.durezaVuelta.toLowerCase()):''}`):'')+(g.autocaravana?fila('Autocaravana',`${esc(g.autocaravana.toLowerCase())}`):'')+
@@ -177,5 +191,6 @@ function ir(){
   if(r)ficha(r);else (VISTAS[v]||inicio)();
   scrollTo(0,0);
 }
+if(W.provisional)main.insertAdjacentHTML('beforebegin','<div class="provisional" role="note"><b>Notas provisionales · Sistema en pruebas</b><span>Estoy ajustando el sistema de puntuación: las notas y la clasificación pueden cambiar en los próximos días.</span></div>');
 addEventListener('hashchange',ir);ir();
 })();
