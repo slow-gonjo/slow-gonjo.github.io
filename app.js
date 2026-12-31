@@ -5,7 +5,9 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const n=(x,d=1)=>x==null||x===''?'–':Number(x).toLocaleString('es-ES',{maximumFractionDigits:d,useGrouping:'always'});
 const recom=v=>W.rec.find(x=>v>=x[1])||W.rec[W.rec.length-1];
 R.forEach(r=>{r.rec=recom(r.g.moto);r.moto=r.g.moto;r.div=r.g.disfrute;r.tec=r.g.dificultad});
-const porNota=[...R].sort((a,b)=>b.moto-a.moto||b.div-a.div);
+/* con la misma nota va delante la que tenga mejor nota global, como en los videos */
+const desempate=(a,b)=>b.moto-a.moto||(b.g.perfiles.Global||0)-(a.g.perfiles.Global||0)||(a.c<b.c?-1:1);
+const porNota=[...R].sort(desempate),ULTIMO=Math.max(...R.map(r=>r.cap));
 const chapa=r=>`<span class="rec" style="background:${r.rec[2]}">${esc(r.rec[0])}</span>`;
 const enlace=r=>'#/ficha/'+encodeURIComponent(r.c);
 const mini=r=>r.yt?` style="background-image:url(https://i.ytimg.com/vi/${esc(r.yt)}/hqdefault.jpg)"`:'';
@@ -43,26 +45,26 @@ function rutas(){
   $('bus').oninput=pintar;$('cla').onchange=pintar;$('ord').onchange=pintar;pintar();
 }
 
-const F={rec:'',cla:'',km:'',dif:'',perfil:'Moto',col:'nota',s:-1};
+const F={rec:'',cla:'',km:'',dif:'',hasta:'',perfil:'Moto',col:'nota',s:-1};
 function clasificacion(){
   const clases=[...new Set(R.map(r=>r.clase).filter(Boolean))].sort(),perfiles=[...new Set(R.flatMap(r=>Object.keys(r.g.perfiles)))];
   const sel=(id,primero,ops)=>`<select id="${id}">${primero?`<option value="">${primero}</option>`:''}${ops.map(([v,t])=>`<option value="${esc(v)}" ${F[id]===v?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
-  main.innerHTML=`<section class="ancho" style="padding-top:32px"><h2>Clasificación</h2><p class="sub">Elige tu ruta: filtra, ordena pulsando los títulos y pulsa una fila para ver la ficha.</p>
-  <div class="filtros"><span>Puntuar como</span>${sel('perfil','',perfiles.map(p=>[p,p]))}${sel('rec','Cualquier recomendación',W.rec.map(x=>[x[0],x[0]]))}${sel('cla','Todas las categorías',clases.map(c=>[c,c]))}${sel('km','Cualquier longitud',[['c','Menos de 10 km'],['m','De 10 a 25 km'],['l','Más de 25 km']])}${sel('dif','Cualquier dificultad',[['f','Fácil (menos de 4)'],['m','Media (de 4 a 7)'],['d','Alta (7 o más)']])}<button class="boton" id="quitar">Quitar filtros</button><span id="cuantas"></span></div><div class="tabla"><table></table></div></section>`;
+  main.innerHTML=`<section class="ancho" style="padding-top:32px"><h2>Clasificación</h2><p class="sub">Elige tu ruta: filtra, ordena pulsando los títulos y pulsa una fila para ver la ficha. Para ver la clasificación de un capítulo, con esa carretera y las anteriores, elígelo en «Hasta el capítulo».</p>
+  <div class="filtros"><span>Puntuar como</span>${sel('perfil','',perfiles.map(p=>[p,p]))}${sel('hasta',`Hasta el último capítulo (${ULTIMO})`,[...R].filter(r=>r.cap<ULTIMO).sort((a,b)=>b.cap-a.cap).map(r=>[String(r.cap),`Hasta el capítulo ${r.cap} · ${r.c}`]))}${sel('rec','Cualquier recomendación',W.rec.map(x=>[x[0],x[0]]))}${sel('cla','Todas las categorías',clases.map(c=>[c,c]))}${sel('km','Cualquier longitud',[['c','Menos de 10 km'],['m','De 10 a 25 km'],['l','Más de 25 km']])}${sel('dif','Cualquier dificultad',[['f','Fácil (menos de 4)'],['m','Media (de 4 a 7)'],['d','Alta (7 o más)']])}<button class="boton" id="quitar">Quitar filtros</button><span id="cuantas"></span></div><div class="tabla"><table></table></div></section>`;
   const pintar=()=>{
     const nota=r=>r.g.perfiles[F.perfil];
     const rango={c:k=>k<10,m:k=>k>=10&&k<=25,l:k=>k>25},dif={f:d=>d<4,m:d=>d>=4&&d<7,d:d=>d>=7};
-    const orden=[...R].sort((a,b)=>nota(b)-nota(a)||b.div-a.div),puesto=new Map(orden.map((r,i)=>[r.c,i+1]));
+    const cuentan=R.filter(r=>!F.hasta||r.cap<=+F.hasta),orden=[...cuentan].sort((a,b)=>nota(b)-nota(a)||desempate(a,b)),puesto=new Map(orden.map((r,i)=>[r.c,i+1]));
     const COL=[['puesto','Puesto',r=>puesto.get(r.c),''],['c','Carretera',r=>r.c,'izq'],['rec','Recomendación',r=>r.moto,'sec'],['nota',F.perfil,nota,''],['div','Disfrute conducción SG',r=>r.div,''],['tec','Dificultad',r=>r.tec,'sec'],['km','km',r=>r.km,'sec']];
     const val=(COL.find(c=>c[0]===F.col)||COL[3])[2];
-    const v=R.filter(r=>(!F.rec||r.rec[0]===F.rec)&&(!F.cla||r.clase===F.cla)&&(!F.km||rango[F.km](r.km))&&(!F.dif||(r.tec!=null&&dif[F.dif](r.tec)))).sort((a,b)=>F.s*String(val(a)??'').localeCompare(String(val(b)??''),'es',{numeric:true})||puesto.get(a.c)-puesto.get(b.c));
+    const v=cuentan.filter(r=>(!F.rec||r.rec[0]===F.rec)&&(!F.cla||r.clase===F.cla)&&(!F.km||rango[F.km](r.km))&&(!F.dif||(r.tec!=null&&dif[F.dif](r.tec)))).sort((a,b)=>F.s*String(val(a)??'').localeCompare(String(val(b)??''),'es',{numeric:true})||puesto.get(a.c)-puesto.get(b.c));
     $('cuantas').textContent=v.length+' carreteras';
     main.querySelector('table').innerHTML=`<thead><tr>${COL.map(([k,t,,cl])=>`<th class="${cl}" data-k="${k}">${esc(t)} ${F.col===k?(F.s>0?'▲':'▼'):''}</th>`).join('')}</tr></thead><tbody>${v.map(r=>`<tr data-h="${enlace(r)}"><td>${puesto.get(r.c)}</td><td class="izq"><a href="${enlace(r)}"><b>${esc(r.c)}</b></a><br><small>${esc(r.n)}</small></td><td class="sec">${chapa(r)}</td><td><b>${n(nota(r))}</b></td><td>${n(r.div)}</td><td class="sec">${n(r.tec)}</td><td class="sec">${n(r.km)}</td></tr>`).join('')}</tbody>`;
     main.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;F.s=F.col===k?-F.s:(k==='puesto'||k==='c'?1:-1);F.col=k;pintar()});
     main.querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>location.hash=tr.dataset.h);
   };
-  ['perfil','rec','cla','km','dif'].forEach(id=>$(id).onchange=e=>{F[id]=e.target.value;pintar()});
-  $('quitar').onclick=()=>{Object.assign(F,{rec:'',cla:'',km:'',dif:'',perfil:'Moto',col:'nota',s:-1});clasificacion()};
+  ['perfil','hasta','rec','cla','km','dif'].forEach(id=>$(id).onchange=e=>{F[id]=e.target.value;pintar()});
+  $('quitar').onclick=()=>{Object.assign(F,{rec:'',cla:'',km:'',dif:'',hasta:'',perfil:'Moto',col:'nota',s:-1});clasificacion()};
   pintar();
 }
 
@@ -107,8 +109,8 @@ function radar(datos){
 }
 
 function ficha(r){
-  const g=r.g,puesto=porNota.indexOf(r)+1;
-  main.innerHTML=`<section class="ancho" style="padding-top:32px"><div class="cab"><div><span class="ante">Capítulo ${r.cap} · ${esc(r.clase)}</span><h1>${esc(r.c)} · ${esc(r.n)}</h1><p>${esc(r.sentido)}${r.fecha?' · recorrida en '+esc(r.fecha):''}</p><p style="margin-top:14px">${chapa(r)} <span style="color:var(--suave)">puesto ${puesto} de ${R.length} en moto</span></p>
+  const g=r.g;
+  main.innerHTML=`<section class="ancho" style="padding-top:32px"><div class="cab"><div><span class="ante">Capítulo ${r.cap} · ${esc(r.clase)}</span><h1>${esc(r.c)} · ${esc(r.n)}</h1><p>${esc(r.sentido)}${r.fecha?' · recorrida en '+esc(r.fecha):''}</p><p style="margin-top:14px">${chapa(r)} <span style="color:var(--suave)">puesto ${r.puesto[0]} de ${r.puesto[1]} en moto, contando los capítulos 1 a ${r.cap}</span></p>
   ${r.antigua?'<p style="margin-top:14px"><button class="boton" id="vera">Ver ficha antigua</button></p>':''}</div>
   ${r.yt?`<a class="video" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${esc(r.yt)}"${mini(r)}><span>▶ Ver el vídeo en YouTube</span></a>`:''}</div><div id="antigua"></div></section>
   <section class="ancho" style="padding-top:24px"><p class="aviso">Sistema semiautomático: puede haber errores. ${r.fecha?'Observada en '+esc(r.fecha)+'; las':'Las'} condiciones pueden haber cambiado. <a href="#/puntuacion">Cómo puntúo</a></p></section>
