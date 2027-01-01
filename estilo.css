@@ -57,4 +57,4 @@ input,select{font:inherit;padding:8px 10px;border:1px solid var(--linea);border-
 body{min-height:100vh;display:flex;flex-direction:column}main{flex:1 0 auto}
 .aviso{border-left:3px solid var(--oro);background:var(--papel);padding:10px 14px;font-size:14px;color:var(--suave)}
 
-.provisional{background:#f2c94c;color:#22322b;text-align:center;padding:16px 20px;border-bottom:4px solid #c98a12}.provisional b{display:block;font-size:22px;text-transform:uppercase;letter-spacing:.04em}.provisional span{font-size:15px}
+.banda{text-align:center;padding:16px 20px;border-bottom:4px solid rgba(0,0,0,.22);overflow-wrap:anywhere}.banda b{display:block;font-size:22px;text-transform:uppercase;letter-spacing:.04em}.banda span{font-size:15px}

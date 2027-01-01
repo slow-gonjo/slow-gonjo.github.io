@@ -1,13 +1,13 @@
 (function(){
 'use strict';
-const W=window.WEB,R=W.rutas,main=document.querySelector('main'),$=id=>document.getElementById(id);
+const W=window.WEB,PROY=W.proyecto,R=W.rutas,main=document.querySelector('main'),$=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const n=(x,d=1)=>x==null||x===''?'–':Number(x).toLocaleString('es-ES',{maximumFractionDigits:d,useGrouping:'always'});
 const recom=v=>W.rec.find(x=>v>=x[1])||W.rec[W.rec.length-1];
 R.forEach(r=>{r.rec=recom(r.g.moto);r.moto=r.g.moto;r.div=r.g.disfrute;r.tec=r.g.dificultad});
 /* con la misma nota va delante la que tenga mejor nota global, como en los videos */
 const desempate=(a,b)=>b.moto-a.moto||(b.g.perfiles.Global||0)-(a.g.perfiles.Global||0)||(a.c<b.c?-1:1);
-const porNota=[...R].sort(desempate),ULTIMO=Math.max(...R.map(r=>r.cap));
+const porNota=[...R].sort(desempate),ULTIMO=Math.max(0,...R.map(r=>r.cap));
 const chapa=r=>`<span class="rec" style="background:${r.rec[2]}">${esc(r.rec[0])}</span>`;
 const enlace=r=>'#/ficha/'+encodeURIComponent(r.c);
 const mini=r=>r.yt?` style="background-image:url(https://i.ytimg.com/vi/${esc(r.yt)}/hqdefault.jpg)"`:'';
@@ -15,15 +15,17 @@ const tarjeta=r=>`<a class="t" href="${enlace(r)}"><div class="mini"${mini(r)}><
 const baseMapa=m=>L.tileLayer('https://www.ign.es/wmts/ign-base?layer=IGNBaseTodo&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/png&TileMatrix={z}&TileCol={x}&TileRow={y}',{maxZoom:18,attribution:'© Instituto Geográfico Nacional'}).addTo(m);
 const cifras=a=>`<div class="cifras">${a.map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join('')}</div>`;
 let limpiar=[];
+/* los textos que se cambian en «Tu proyecto» */
+const T=Object.fromEntries(Object.entries(PROY.textos).map(([k,v])=>[k,esc(v)]));
 
 function inicio(){
   const mejores=porNota.filter(r=>r.rec[0]===W.rec[0][0]);
   const destacadas=mejores.length?mejores:porNota.slice(0,3);
   const ultimas=[...R].sort((a,b)=>b.cap-a.cap).slice(0,3);
-  main.innerHTML=`<header class="hero"><div><span class="ante" style="color:#e9cf8a">Asturias en moto</span><h1>Carretera a carretera, sin prisa.</h1><p>Cada carretera recorrida, medida y puntuada con el mismo criterio. El paisaje, en los vídeos; los datos, aquí.</p><a class="boton" href="#/rutas">Explorar las rutas</a></div></header>
+  main.innerHTML=`<header class="hero"><div><span class="ante" style="color:#e9cf8a">${PROY.zona?esc(PROY.zona[0].toUpperCase()+PROY.zona.slice(1))+' en moto':'En moto'}</span><h1>${T.heroTitulo}</h1><p>${T.heroTexto}</p><a class="boton" href="#/rutas">${T.heroBoton}</a></div></header>
   <section class="ancho">${cifras([[R.length,'carreteras publicadas'],[n(R.reduce((a,r)=>a+r.km,0),0),'kilómetros puntuados'],[mejores.length,esc(W.rec[0][0].toLowerCase())+'s'],[n(Math.round(R.reduce((a,r)=>a+r.km*(r.g.curvasKm||0),0)/100)*100,0),'curvas, aproximadamente']])}</section>
-  <section class="ancho"><span class="ante">Lo mejor hasta hoy</span><h2>${mejores.length?esc(W.rec[0][0])+'s':'Mejor puntuadas'}</h2><p class="sub">Las carreteras con mejor nota de moto.</p><div class="tarjetas">${destacadas.map(tarjeta).join('')}</div></section>
-  <section class="ancho"><span class="ante">Recién publicadas</span><h2>Últimos capítulos</h2><p class="sub">Lo más reciente del canal.</p><div class="tarjetas">${ultimas.map(tarjeta).join('')}</div></section>`;
+  <section class="ancho"><span class="ante">${T.mejoresAntes}</span><h2>${mejores.length?esc(W.rec[0][0])+'s':'Mejor puntuadas'}</h2><p class="sub">${T.mejoresTexto}</p><div class="tarjetas">${destacadas.map(tarjeta).join('')}</div></section>
+  <section class="ancho"><span class="ante">${T.ultimasAntes}</span><h2>${T.ultimasTitulo}</h2><p class="sub">${T.ultimasTexto}</p><div class="tarjetas">${ultimas.map(tarjeta).join('')}</div></section>`;
 }
 
 function rutas(){
@@ -32,7 +34,7 @@ function rutas(){
   <div class="filtros"><input id="bus" placeholder="Buscar código, nombre o localidad" size="32"><select id="cla"><option value="">Todas las categorías</option>${clases.map(c=>`<option>${esc(c)}</option>`).join('')}</select><select id="ord"><option value="cap">Más recientes primero</option><option value="moto">Mejor nota primero</option><option value="km">Más largas primero</option></select><span id="cuantas"></span></div>
   <div class="rutas"><div id="lista"></div><div id="mapag"></div></div><div class="ley">${W.rec.map(x=>`<span><i style="background:${x[2]}"></i>${esc(x[0])}</span>`).join('')}</div></section>`;
   const mapa=L.map('mapag');baseMapa(mapa);limpiar.push(()=>mapa.remove());
-  mapa.fitBounds(L.latLngBounds(R.flatMap(r=>r.linea)),{padding:[20,20]});
+  if(R.length)mapa.fitBounds(L.latLngBounds(R.flatMap(r=>r.linea)),{padding:[20,20]});else mapa.setView([40.2,-3.7],6);
   const lineas=new Map(R.map(r=>{const l=L.polyline(r.linea,{color:r.rec[2],weight:4}).bindTooltip(`${r.c} · ${r.n}`,{sticky:true});l.on('click',()=>location.hash=enlace(r));l.on('mouseover',()=>l.setStyle({weight:8}));l.on('mouseout',()=>l.setStyle({weight:4}));return [r.c,l]}));
   const pintar=()=>{
     const q=$('bus').value.trim().toLowerCase(),c=$('cla').value,o=$('ord').value;
@@ -76,7 +78,7 @@ function puntuacion(){
   <h3>Antes de salir, ten en cuenta</h3><ul><li><b>Puede haber errores.</b> El track, los mapas y la detección automática no son exactos.</li><li><b>Cada ficha refleja una fecha.</b> Indica cuándo se recorrió la carretera; el firme, la vegetación, las obras, el tráfico y los servicios pueden haber cambiado desde entonces.</li><li><b>No es una guía de seguridad.</b> Sirve para comparar rutas. Conduce según lo que veas en cada momento.</li></ul>
   <p>Si detectas un dato equivocado, cuéntamelo en los comentarios del vídeo.</p>
   <h3>Qué significa cada recomendación</h3><p>Sale de la nota de moto.</p>${t(['Recomendación','Nota de moto'],W.rec.map((x,i)=>[`<span class="rec" style="background:${x[2]}">${esc(x[0])}</span>`,!i?n(x[1])+' o más':i<W.rec.length-1?'de '+n(x[1])+' a '+n(W.rec[i-1][1]-.1):'menos de '+n(W.rec[i-1][1])]))}
-  <h3>Los doce criterios</h3>${t(['Criterio','Cómo se obtiene'],[['Curvas','Sale sola de las curvas por kilómetro que detecta el track'],['Paisaje','Observación en ruta, miradores, puntos destacados y monumentos naturales a menos de 500 m'],['Firme','Estado del asfalto, por tramos'],['Fluidez','Kilómetros sin pueblos, semáforos, stops u obras'],['Tranquilidad','Tráfico observado'],['Cultura','Elementos protegidos en proporción a la longitud'],['Servicios','2 puntos por cada tipo de servicio disponible'],['Seguridad','10 menos los riesgos, según la parte de carretera afectada; ganado y fauna restan la mitad'],['Limpieza','Márgenes y calzada, por tramos'],['Anchura','Metros de calzada, por tramos'],['Desnivel','Metros de subida y bajada por km'],['Disfrute conducción SG','Sensaciones Slow Gonjo. La nota personal de Jorge, de 0 a 10: cómo se disfruta conduciéndola, al margen del firme, la anchura y la dificultad']])}
+  <h3>Los doce criterios</h3>${t(['Criterio','Cómo se obtiene'],[['Curvas','Sale sola de las curvas por kilómetro que detecta el track'],['Paisaje','Observación en ruta, miradores, puntos destacados y monumentos naturales a menos de 500 m'],['Firme','Estado del asfalto, por tramos'],['Fluidez','Kilómetros sin pueblos, semáforos, stops u obras'],['Tranquilidad','Tráfico observado'],['Cultura','Elementos protegidos en proporción a la longitud'],['Servicios','2 puntos por cada tipo de servicio disponible'],['Seguridad','10 menos los riesgos, según la parte de carretera afectada; ganado y fauna restan la mitad'],['Limpieza','Márgenes y calzada, por tramos'],['Anchura','Metros de calzada, por tramos'],['Desnivel','Metros de subida y bajada por km'],['Disfrute conducción SG',`Sensaciones ${esc(PROY.canal)}. ${esc(PROY.nota)}, de 0 a 10: cómo se disfruta conduciéndola, al margen del firme, la anchura y la dificultad`]])}
   <p>Cuando algo cambia a lo largo de la carretera, la nota es la media según los kilómetros de cada tramo.</p>
   <h3>Curvas, dificultad y disfrute conducción SG: no son lo mismo</h3>${t(['Dato','Qué dice','De dónde sale','¿Cuenta en la nota de moto?'],[['<b>Curvas</b>','Cuánto gira la carretera','Se calcula con el track','Sí'],['<b>Disfrute conducción SG</b>','Cómo lo pasé conduciéndola','Es mi nota personal, de 0 a 10','Sí'],['<b>Dificultad técnica</b>','Lo exigente que es en moto','Se calcula con los datos','No, se muestra aparte']])}
   <p>Por eso una carretera puede tener muchas curvas y haberme divertido poco, o al revés.</p>
@@ -84,12 +86,12 @@ function puntuacion(){
   <h3>Bicicleta y autocaravana</h3><ul><li><b>Bici:</b> la dureza se calcula en cada sentido según lo que sube.</li><li><b>Autocaravana:</b> apta desde 5,5 m de ancho, con precaución entre 4,5 y 5,5 m y no recomendada por debajo.</li></ul>
   <h3>Datos y sensaciones</h3><p>La puntuación se calcula igual para todas las carreteras. Casi todo sale de datos y observaciones. La excepción es el disfrute conducción SG, que es mi opinión, igual que el paisaje tiene parte de apreciación. Tu experiencia puede ser distinta.</p>
   <h3>De dónde salen los datos</h3><p>Tracks GPX propios, observación en ruta, ortofoto PNOA (Instituto Geográfico Nacional), catálogo oficial de patrimonio del Principado de Asturias (CC BY 4.0) y OpenStreetMap.</p>
-  ${W.antiguas?'<h3>El sistema anterior</h3><p>En los capítulos 1 a 37 puedes consultar además, durante un tiempo, la ficha antigua que acompañó a cada vídeo. Sus notas no son comparables con las actuales.</p>':''}</div></section>`;
+  ${W.antiguas?'<h3>El sistema anterior</h3><p>En los capítulos 1 a '+W.antiguas+' puedes consultar además, durante un tiempo, la ficha antigua que acompañó a cada vídeo. Sus notas no son comparables con las actuales.</p>':''}</div></section>`;
 }
 
 function proyecto(){
-  main.innerHTML=`<section class="ancho"><div class="dosf"><img src="img/proyecto.jpg" alt="Slow Gonjo en ruta con su moto"><div><span class="ante">El proyecto</span><h2>Una ruta, una ficha, un criterio común</h2><p>Recorro las carreteras de Asturias en moto, las mido y las puntúo, para que sepas qué te vas a encontrar antes de ir.</p></div></div></section>
-  <section class="ancho"><div class="dos"><div class="caja"><h3>Tracks reales</h3><p>Los GPX corresponden al recorrido realizado y se descargan desde cada ficha.</p></div><div class="caja"><h3>Fecha de observación</h3><p>El firme, la vegetación, las obras y la señalización pueden cambiar. Comprueba las condiciones actuales.</p></div></div></section>`;
+  main.innerHTML=`<section class="ancho"><div class="dosf"><img src="img/proyecto.jpg" alt="${esc(PROY.canal)} en ruta con su moto"><div><span class="ante">El proyecto</span><h2>${T.proyTitulo}</h2><p>${esc(PROY.presentacion)}</p></div></div></section>
+  <section class="ancho"><div class="dos"><div class="caja"><h3>${T.caja1Titulo}</h3><p>${T.caja1Texto}</p></div><div class="caja"><h3>${T.caja2Titulo}</h3><p>${T.caja2Texto}</p></div></div></section>`;
 }
 
 const acentos=t=>String(t).replace('Conservacion','Conservación').replace('Senalizacion','Señalización').replace(' via',' vía').replace('Tecnica','Técnica').replace('trafico','tráfico').replace('Interes','Interés').replace('conduccion','conducción');
@@ -113,7 +115,7 @@ function ficha(r){
   main.innerHTML=`<section class="ancho" style="padding-top:32px"><div class="cab"><div><span class="ante">Capítulo ${r.cap} · ${esc(r.clase)}</span><h1>${esc(r.c)} · ${esc(r.n)}</h1><p>${esc(r.sentido)}${r.fecha?' · recorrida en '+esc(r.fecha):''}</p><p style="margin-top:14px">${chapa(r)} <span style="color:var(--suave)">puesto ${r.puesto[0]} de ${r.puesto[1]} en moto, contando los capítulos 1 a ${r.cap}</span></p>
   ${r.antigua?'<p style="margin-top:14px"><button class="boton" id="vera">Ver ficha antigua</button></p>':''}</div>
   ${r.yt?`<a class="video" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${esc(r.yt)}"${mini(r)}><span>▶ Ver el vídeo en YouTube</span></a>`:''}</div><div id="antigua"></div></section>
-  <section class="ancho" style="padding-top:24px"><p class="aviso">Sistema semiautomático: puede haber errores. ${r.fecha?'Observada en '+esc(r.fecha)+'; las':'Las'} condiciones pueden haber cambiado. <a href="#/puntuacion">Cómo puntúo</a></p></section>
+  <section class="ancho" style="padding-top:24px"><p class="aviso">${T.fichaAviso} ${r.fecha?'Observada en '+esc(r.fecha)+'; '+T.fichaFecha[0].toLowerCase()+T.fichaFecha.slice(1):T.fichaFecha} <a href="#/puntuacion">Cómo puntúo</a></p></section>
   <section class="ancho" style="padding-top:16px">${cifras([[n(g.moto),'nota moto'],[n(g.disfrute),'disfrute conducción SG'],[n(g.dificultad),'dificultad técnica'],[n(r.km),'kilómetros'],['+'+n(r.asc,0),'metros de subida'],['−'+n(r.desc,0),'metros de bajada'],[n(g.anchura),'metros de anchura'],[n(g.curvasKm),'curvas por km']])}</section>
   <section class="ancho"><h2>El recorrido</h2><p class="sub">Elige qué quieres ver en el mapa. Pasa el cursor o el dedo por el perfil para situar cada punto.</p>
   <div class="modos" id="modos"><button class="boton on" data-m="pend">Pendiente</button><button class="boton" data-m="firme">Firme</button><button class="boton" data-m="riesgo">Riesgos</button><a class="boton" style="margin-left:auto" href="${esc(r.gpx)}" download>Descargar el track (GPX)</a></div>
@@ -189,10 +191,17 @@ function ir(){
   const [,v='inicio',c]=location.hash.split('/');
   const r=v==='ficha'&&R.find(x=>x.c===decodeURIComponent(c||''));
   document.querySelectorAll('[data-v]').forEach(a=>a.classList.toggle('act',a.dataset.v===(r?'rutas':v)));
-  document.title=r?`${r.c} ${r.n} · Slow Gonjo`:'Slow Gonjo · Asturias, carretera a carretera';
+  document.title=r?`${r.c} ${r.n} · ${PROY.canal}`:PROY.titulo;
   if(r)ficha(r);else (VISTAS[v]||inicio)();
   scrollTo(0,0);
 }
-if(W.provisional)main.insertAdjacentHTML('beforebegin','<div class="provisional" role="note"><b>Notas provisionales · Sistema en pruebas</b><span>El sistema de puntuación está en pruebas: las notas y la clasificación pueden no ser definitivas.</span></div>');
+/* la banda de arriba: su texto, su color y sus fechas se eligen en «Tu proyecto». La letra, clara u oscura, la que mejor se lea */
+function banda(b){
+  const x=new Date(),hoy=[x.getFullYear(),x.getMonth()+1,x.getDate()].map(v=>String(v).padStart(2,'0')).join('-');
+  if(!b||b.desde&&hoy<b.desde||b.hasta&&hoy>b.hasta)return;
+  const [r,g,a]=[1,3,5].map(i=>{const v=parseInt(b.color.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}),L=.2126*r+.7152*g+.0722*a;
+  main.insertAdjacentHTML('beforebegin',`<div class="banda" role="note" style="background-color:${esc(b.color)};color:${(L+.05)/.078>1.05/(L+.05)?'#22322b':'#fff'}${b.color==='#f2c94c'?';border-color:#c98a12':''}">${b.titulo?`<b>${esc(b.titulo)}</b>`:''}${b.mensaje?`<span>${esc(b.mensaje)}</span>`:''}</div>`);
+}
+banda(PROY.banda);
 addEventListener('hashchange',ir);ir();
 })();
