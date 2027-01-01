@@ -55,11 +55,11 @@ input,select{font:inherit;padding:8px 10px;border:1px solid var(--linea);border-
 .notaza{display:flex;align-items:center;gap:18px;margin-top:18px}.notaza>.num{font-size:82px;line-height:.9}.notaza small{display:block;color:var(--suave);font-size:14px;margin-top:6px;line-height:1.4}
 .video{aspect-ratio:16/9;background:var(--bosque) center/cover;border-radius:10px;display:grid;place-items:center;text-decoration:none}.video span{background:rgba(14,25,28,.88);color:#fff;border-radius:6px;padding:10px 18px;font-weight:600}
 .aviso{font-size:14px;color:var(--suave)}
-#mapa{height:520px;border-radius:8px;border:1px solid var(--linea);z-index:0}
+#mapa{height:clamp(320px,50vh,520px);border-radius:8px;border:1px solid var(--linea);z-index:0}
 .modos{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}.modos .boton{padding:6px 14px;font-size:14px}
 .ley{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px;color:var(--suave);margin-top:10px}.ley i{display:inline-block;width:14px;height:7px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .caja{border:1px solid var(--linea);border-radius:8px;padding:20px}.caja h3{font-size:20px;margin-bottom:6px}
-#perfil svg{width:100%;height:auto;display:block;touch-action:pan-y}#lee{min-height:24px;font-size:14px;color:var(--suave)}
+.cperfil{margin-top:16px}#perfil svg{width:100%;height:auto;display:block;touch-action:pan-y}#lee{min-height:24px;font-size:14px;color:var(--suave)}
 .dos{display:grid;grid-template-columns:3fr 2fr;gap:28px}.radares{display:grid;grid-template-columns:1fr 1fr;gap:28px}
 .crit{display:grid;grid-template-columns:118px 1fr 40px;gap:12px;align-items:center;padding:5px 0}.crit i{height:9px;background:var(--linea);border-radius:5px;overflow:hidden}.crit i s{display:block;height:100%;background:var(--tinta)}.crit b{text-align:right}
 .viajas{margin-bottom:28px}.viajas .crit{grid-template-columns:120px 1fr 48px;padding:7px 0}.viajas .crit i{height:13px;border-radius:7px}.viajas .crit i s{background:var(--oro)}.viajas .crit b{font-size:20px}
@@ -72,7 +72,7 @@ input,select{font:inherit;padding:8px 10px;border:1px solid var(--linea);border-
 .hero .tx{position:static;max-width:none;padding:24px 20px 0;pointer-events:auto}#mapah{height:330px;min-height:0;margin-top:22px}.panel{position:static;width:auto;border-width:1px 0;border-radius:0}
 .cifras{grid-template-columns:1fr 1fr}.cifras div{padding:12px 8px 12px 0}.cifras b{font-size:28px}
 .tira{grid-template-columns:auto 1fr auto;gap:8px 14px;padding:14px 0}.tira .mperfil{grid-column:1/-1;grid-row:2;height:50px}.tira h3{font-size:18px}.tira small{font-size:12.5px}.tira .num{font-size:30px}
-#mapa{height:360px}#lista{height:420px;order:2}#mapag{height:340px}
+#mapa{height:min(44vh,360px);min-height:260px}.ley{font-size:12.5px;gap:2px 12px;margin-top:8px}.cperfil{margin-top:10px;padding:10px 12px}#curvas .cifras{grid-template-columns:repeat(4,1fr)}#curvas .cifras b{font-size:24px}#curvas .cifras span{font-size:12.5px}#lista{height:420px;order:2}#mapag{height:340px}
 #verf{display:inline-block;padding:8px 16px}.masf{display:none}.masf.on{display:flex;flex-wrap:wrap;gap:10px;width:100%}
 .notaza>.num{font-size:66px}.cab .placa{font-size:30px}}
 @media(max-width:600px){.texto table{font-size:13px}.texto td,.texto th{padding-right:7px}.texto .pesos table{font-size:13px}.texto .pesos th,.texto .pesos td{padding:7px 6px}.texto .pesos th{font-size:11px}}
